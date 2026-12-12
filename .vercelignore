@@ -1,0 +1,7 @@
+dist/
+node_modules/
+screenshots/
+tools/
+*.blend
+*.mjs
+terminal.py

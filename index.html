@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <link rel="icon" href="data:," />
+    <title>Somali Airlines • Mogadishu Free Flight</title>
+    <link rel="stylesheet" href="/ui.css" />
+  </head>
+  <body>
+    <canvas id="view"></canvas>
+    <section id="startup" class="flight-screen" aria-live="polite">
+      <h1>Loading Mogadishu…</h1>
+      <p>Preparing the aircraft and scenery.</p>
+      <button class="primary" hidden>Reload Simulator</button>
+    </section>
+    <section
+      id="rotate"
+      class="flight-screen"
+      aria-labelledby="rotate-title"
+      hidden
+    >
+      <svg
+        class="rotate-illustration"
+        viewBox="0 0 256 128"
+        aria-hidden="true"
+        focusable="false"
+      >
+        <g class="rotate-portrait">
+          <rect x="24" y="21" width="46" height="86" rx="10" />
+          <path d="M42 29h10" />
+        </g>
+        <path
+          class="rotate-arrow"
+          d="M88 68c13-28 34-36 59-23m-16 5 16-5-5-16"
+        />
+        <g class="rotate-landscape">
+          <rect x="153" y="48" width="86" height="46" rx="10" />
+          <path d="M162 66v10m31-15 13 10-13 10z" />
+        </g>
+      </svg>
+      <h1 id="rotate-title">Rotate your phone</h1>
+      <p>
+        Turn your phone sideways for a wider view, or start playing in portrait.
+      </p>
+      <button id="playPortrait" class="primary">Play in Portrait</button>
+      <div class="rotate-help">
+        <strong>Screen won’t rotate?</strong>
+        <p>
+          Turn off Portrait Orientation Lock on iPhone or turn on Auto-rotate on
+          Android.
+        </p>
+      </div>
+    </section>
+    <header>
+      <div class="identity">
+        <div class="flag">★</div>
+        <div>
+          <strong>Somali Airlines</strong
+          ><small
+            ><i data-lucide="map-pin"></i
+            ><span id="location">Mogadishu</span></small
+          >
+        </div>
+      </div>
+      <div id="compass">
+        <canvas width="720" height="100" id="tape"></canvas
+        ><b id="heading">050°</b>
+      </div>
+      <nav class="glass">
+        <button id="chart" title="Navigation map (V)">
+          <i data-lucide="map"></i><span>Map</span>
+        </button>
+        <button
+          id="cockpit"
+          title="Pilot seat (K)"
+          aria-label="Cockpit"
+          aria-pressed="false"
+        >
+          <i data-lucide="gauge"></i><span>Cockpit</span>
+        </button>
+        <button id="cam" title="Switch camera (C)" aria-label="Switch camera">
+          <i data-lucide="camera"></i>
+        </button>
+        <button
+          id="sound"
+          title="Aircraft sound (M)"
+          aria-label="Aircraft sound"
+          aria-pressed="false"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9h4l5-5v16l-5-5H3Z" />
+            <path id="waves" d="m16 9 6 6m0-6-6 6" />
+          </svg>
+        </button>
+        <button
+          id="help"
+          title="Flight controls (H)"
+          aria-label="Flight controls"
+        >
+          <i data-lucide="keyboard"></i>
+        </button>
+        <button id="pause" title="Pause (P)" aria-label="Pause">
+          <svg viewBox="0 0 24 24">
+            <path stroke-width="3" d="M8 5v14m8-14v14" />
+          </svg>
+        </button>
+      </nav>
+      <div id="guidance" hidden class="glass">
+        <button id="route" title="Change destination">
+          <i data-lucide="navigation"></i
+          ><span><b id="destination"></b><small id="range"></small></span
+          ><strong id="turn"></strong>
+        </button>
+        <button id="clear" title="Clear course" aria-label="Clear course">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div id="waypoint" hidden><span></span><i data-lucide="map-pin"></i></div>
+    </header>
+    <footer>
+      <button
+        id="mini"
+        class="glass"
+        aria-label="Open navigation map"
+        title="Open navigation map (V)"
+      >
+        <canvas id="map" width="500" height="290"></canvas
+        ><i data-lucide="maximize-2"></i>
+        <div>
+          <i data-lucide="navigation"></i
+          ><strong id="locality">Mogadishu</strong><span id="dist"></span>
+        </div>
+      </button>
+      <div id="console">
+        <div id="hint" class="glass">Preparing flight…</div>
+        <div class="glass panel">
+          <div id="instruments"></div>
+          <div id="systems">
+            <button
+              id="systemsToggle"
+              class="touch-only"
+              aria-expanded="false"
+              aria-controls="systemsExtra"
+            >
+              Systems
+            </button>
+            <div id="systemsExtra">
+              <button data-key="KeyT" title="Toggle engines (T)">
+                <i data-lucide="fan"></i><span>Engines</span>
+              </button>
+              <button data-key="KeyY" title="Pushback (Y)">
+                <i data-lucide="undo-2"></i><span>Pushback</span>
+              </button>
+              <button data-key="KeyB" title="Parking brake (B)">
+                <i data-lucide="circle-parking"></i><span>Parking</span>
+              </button>
+              <button data-key="KeyG" title="Landing gear (G)">
+                <i data-lucide="arrow-down-to-line"></i><span>Gear</span>
+              </button>
+              <button data-key="KeyX" title="Cycle flaps (X / Z)">
+                <i data-lucide="chevrons-down"></i><span>Flaps</span>
+              </button>
+              <button data-key="KeyQ" title="Spoilers (Q)">
+                <i data-lucide="wind"></i><span>Spoilers</span>
+              </button>
+              <button id="reverse" class="touch-only">Hold Reverse</button>
+            </div>
+            <button
+              id="brake"
+              aria-label="Hold brake"
+              title="Hold to brake (Space)"
+            >
+              <i data-lucide="octagon-pause"></i><span>Hold brake</span>
+            </button>
+            <button id="trim" class="touch-only">Trim</button>
+          </div>
+        </div>
+      </div>
+      <div id="pilot">
+        <button id="launch" class="primary" title="Line up on runway 05 (1)">
+          <i data-lucide="plane-takeoff"></i><span>Runway 05</span
+          ><i data-lucide="chevron-right"></i>
+        </button>
+        <div id="manual">
+          <div
+            id="stick"
+            title="Drag down to pitch up, sideways to bank or steer"
+          >
+            <div><i data-lucide="joystick"></i></div>
+          </div>
+          <div id="throttle" class="glass">
+            THR<input
+              type="range"
+              id="power"
+              min="0"
+              max="100"
+              value="0"
+              aria-label="Throttle"
+            />
+          </div>
+        </div>
+      </div>
+      <div id="seatTools" class="glass">
+        <button
+          id="recenter"
+          title="Look forward (Home)"
+          aria-label="Look forward"
+        >
+          <i data-lucide="locate-fixed"></i>
+        </button>
+        <button
+          id="sight"
+          aria-pressed="false"
+          title="Raise seat for a clearer view (E)"
+        >
+          <i data-lucide="chevrons-up"></i><span>Raise seat</span>
+        </button>
+        <button
+          id="assist"
+          aria-pressed="false"
+          title="Toggle flight controls (I)"
+        >
+          <i data-lucide="joystick"></i>Controls
+        </button>
+      </div>
+      <div id="deckTip" class="glass" hidden></div>
+      <div id="damage" hidden></div>
+    </footer>
+    <a
+      class="credits"
+      href="https://www.openstreetmap.org/copyright"
+      target="_blank"
+      >© OpenStreetMap contributors · OpenFreeMap · OpenMapTiles · Modified
+      Copernicus Sentinel data 2026 · Imagery © Esri, Maxar, Earthstar
+      Geographics, GIS User Community</a
+    >
+    <dialog id="controls">
+      <h2>Flight controls</h2>
+      <div class="touch-only" id="touchActions">
+        <button id="mobileRunway">Runway 05</button>
+        <button id="mobileApron">Restart at Apron</button>
+        <button id="mobileApproach">Practice Landing</button>
+      </div>
+      <p>
+        Start on the apron. Release the parking brake and use low thrust to
+        taxi, or choose Runway 05 to line up. Advance thrust yourself. At 145 kt
+        pull back briefly, release, then trim. This is a game.
+      </p>
+      <article>Raise or lower seat <span>E</span></article>
+      <article>Pilot seat / outside view <span>K</span></article>
+      <article>Show touch controls / reset view <span>I / Home</span></article>
+      <p>
+        Inside the cockpit, drag the black wheel sideways to steer and down to
+        lift the nose. Drag the four white levers up to add power. Click a
+        switch to operate it. Hold BRAKE or REV to slow down on the ground. Drag
+        the windshield to look around, scroll to zoom and double-click to face
+        forward.
+      </p>
+      <article>Runway / apron / approach <span>1 / R / L</span></article>
+      <article>Thrust / engine <span>W S / T</span></article>
+      <article>Pitch up / down · trim <span>↓ ↑ / N</span></article>
+      <article>Bank / ground steering <span>← → / A D</span></article>
+      <article>Wheel / parking brakes <span>Space / B</span></article>
+      <article>Pushback / reverse <span>Y / Hold Shift</span></article>
+      <article>Gear / spoilers <span>G / Q</span></article>
+      <article>More / less flaps <span>X / Z</span></article>
+      <article>Map / city flight / 3D buildings <span>V / F / J</span></article>
+      <article>Camera / orbit / zoom <span>C / Drag / Scroll</span></article>
+      <article>Hide / restore instruments <span>U</span></article>
+      <article>Pause / sound <span>P / M</span></article>
+      <p>
+        Drag the stick down to lift the nose. Drag sideways to turn. Use the
+        vertical throttle slider to set power. On landing, slow down with brakes
+        and reverse. Buildings, water and hard impacts can end your flight.
+      </p>
+      <p>
+        Open the map, then choose a place or drop a pin. Set course adds a gold
+        bearing marker. Steer toward it yourself.
+      </p>
+      <div id="info"></div>
+      <button id="close" class="primary">Back to Flight</button>
+    </dialog>
+    <dialog id="atlas" aria-labelledby="maptitle">
+      <div class="workspace">
+        <aside>
+          <div class="sidehead">
+            <small class="eyebrow"
+              ><i data-lucide="compass"></i> Mogadishu &nbsp; / &nbsp;
+              MGQ</small
+            >
+            <h2 id="maptitle">Navigation</h2>
+            <div id="current">
+              <i data-lucide="navigation"></i><span id="you"></span>
+            </div>
+            <form id="find">
+              <input
+                id="position"
+                autocomplete="off"
+                placeholder="Place, street or coordinates"
+                aria-label="Place or latitude, longitude"
+              /><button aria-label="Search">
+                <i data-lucide="search"></i>
+              </button>
+            </form>
+            <div id="notice" role="status"></div>
+          </div>
+          <section id="selection" hidden>
+            <div class="eyebrow" id="kind"></div>
+            <strong id="selected"></strong>
+            <div id="coords"></div>
+            <div id="courseInfo"></div>
+            <button class="primary" id="set">
+              <i data-lucide="navigation"></i
+              ><span id="action">Set course</span>
+            </button>
+            <div class="jump">
+              <button id="inspect" title="Move to a paused overhead view">
+                Inspect pin</button
+              ><button id="flyover" title="Start flying near the pin">
+                Fly over pin
+              </button>
+            </div>
+          </section>
+          <div id="groups" role="group" aria-label="Browse destinations">
+            <button aria-pressed="true">Places</button><button>Districts</button
+            ><button>Streets</button>
+          </div>
+          <div id="places"></div>
+          <div class="mapfoot">
+            Choose a place or tap the map to drop a pin. Setting a course keeps
+            you in control.
+          </div>
+        </aside>
+        <div id="viewport">
+          <div id="region" aria-label="Mogadishu flight map"></div>
+          <div id="north" aria-label="North">
+            <i data-lucide="navigation"></i>N
+          </div>
+          <div id="layers" class="glass">
+            <button id="streets" aria-pressed="true">Streets</button
+            ><button id="satellite" aria-pressed="false">Satellite</button>
+          </div>
+          <button
+            class="glass"
+            id="back"
+            aria-label="Close map"
+            title="Back to flight (Esc)"
+          >
+            <i data-lucide="x"></i>
+          </button>
+          <button
+            class="glass"
+            id="center"
+            aria-label="Center on aircraft"
+            title="Center on aircraft"
+          >
+            <i data-lucide="locate-fixed"></i>
+          </button>
+          <div id="sources">
+            Adapted district boundaries © GPEI, Frank Salet 2022 via
+            <a href="https://www.geoboundaries.org/" target="_blank"
+              >geoBoundaries</a
+            >
+            ·
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              >CC BY 4.0</a
+            ><br />© OpenStreetMap contributors · Imagery © Esri, Maxar,
+            Earthstar Geographics, GIS User Community
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <script type="module" src="/launch.js"></script>
+  </body>
+</html>
